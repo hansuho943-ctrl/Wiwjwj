@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>빡대가리 이세계 (Isekai)</title>
+    <style>
+        /* 기본 리셋 및 폰트 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Pretendard:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pretendard', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-image: linear-gradient(rgba(10, 10, 25, 0.8), rgba(20, 10, 30, 0.9)), url('https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/Kl.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #0d1117;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- 상단 네비게이션 바 --- */
+        .navbar {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.5));
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .navbar-logo {
+            font-family: 'Noto Serif KR', serif;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 1px;
+            color: #ffcc00;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-item {
+            font-size: 15px;
+            color: #a0a0b0;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding-bottom: 5px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-item:hover { color: #fff; }
+        .nav-item.active {
+            color: #ffb833;
+            font-weight: 600;
+            border-bottom: 2px solid #ffb833;
+        }
+
+        /* --- 공통 레이아웃 --- */
+        .page-section {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            display: none; 
+        }
+
+        .page-section.active { display: flex; animation: fadeIn 0.4s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-icon { color: #f1c40f; font-size: 24px; margin-bottom: 10px; }
+        .page-title { font-size: 28px; font-weight: 600; margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .page-subtitle { font-size: 14px; color: #a0a0b0; margin-bottom: 30px; text-align: center; }
+
+        /* --- 영웅 도감 전용 스타일 (카드 크기 & 퀄리티 향상) --- */
+        .category-grid {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 30px;
+        }
+
+        .category-btn {
+            background-color: rgba(45, 40, 70, 0.4); color: #a0a0c0;
+            border: 1px solid rgba(255, 255, 255, 0.05); padding: 8px 16px;
+            border-radius: 20px; font-size: 13px; cursor: pointer;
+            transition: all 0.3s; backdrop-filter: blur(4px);
+        }
+
+        .category-btn.active {
+            background-color: #ffb833; color: #1a1a1a; font-weight: 700;
+            border: none; box-shadow: 0 0 15px rgba(255, 184, 51, 0.5);
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            padding-bottom: 50px;
+        }
+
+        .char-thumbnail {
+            aspect-ratio: 2/3; /* 세로로 더 길게 변경 */
+            background-color: #1a1a24;
+            border-radius: 16px; /* 둥근 모서리 강화 */
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .char-thumbnail:hover {
+            border-color: #ffb833;
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(255, 184, 51, 0.3);
+            z-index: 2;
+        }
+
+        .char-thumbnail img {
+            width: 100%; height: 100%;
+            object-fit: cover; filter: grayscale(15%); transition: filter 0.3s, transform 0.5s;
+        }
+        
+        .char-thumbnail:hover img { 
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+
+        .char-role-badge {
+            position: absolute;
+            top: 12px; right: 12px;
+            background: rgba(10, 10, 15, 0.85);
+            color: #ffcc00;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 204, 0, 0.3);
+            backdrop-filter: blur(4px);
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .char-thumb-info {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 40px 15px 15px 15px; /* 높이를 키운 그라데이션 */
+            background: linear-gradient(to top, rgba(5,5,10,1) 0%, rgba(5,5,10,0.8) 40%, transparent 100%);
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .char-thumb-title {
+            font-size: 11px; color: #ffb833; font-weight: 500; margin-bottom: 4px;
+        }
+
+        .char-thumbnail-name {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 20px; font-weight: 700; color: #fff;
+            letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        /* --- 세계관(Lore) 탭 스타일 --- */
+        .lore-card {
+            width: 100%;
+            background: linear-gradient(145deg, rgba(30, 35, 60, 0.85) 0%, rgba(15, 15, 25, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px; padding: 25px; margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px); position: relative; overflow: hidden;
+        }
+
+        .lore-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        /* ✧ MEMORY SYSTEM ✧ 전용 스타일 */
+        .memory-system-lore {
+            border-left: none;
+            border-top: 3px solid #ff9f43;
+            background: linear-gradient(180deg, rgba(30, 25, 40, 0.9) 0%, rgba(15, 15, 20, 0.95) 100%);
+        }
+
+        .memory-lore-title {
+            font-family: 'Consolas', monospace; text-align: center; color: #ff9f43;
+            font-size: 18px; font-weight: 700; margin-bottom: 12px; letter-spacing: 1px;
+        }
+
+        .memory-lore-intro {
+            text-align: center; color: #c8d6e5; font-size: 13px; line-height: 1.6;
+            margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .memory-slot-def {
+            background: rgba(0, 0, 0, 0.4); border-left: 3px solid #ffcc00;
+            padding: 12px 15px; margin-bottom: 12px; border-radius: 0 6px 6px 0;
+        }
+
+        .memory-slot-name { color: #ffcc00; font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+        .memory-slot-desc { color: #a0a0b0; font-size: 13px; line-height: 1.5; word-break: keep-all; }
+
+        /* 아이콘 색상 및 일반 세계관 카드 */
+        .lore-icon { font-size: 26px; margin-bottom: 12px; display: inline-block; }
+        .lore-title { font-size: 20px; font-weight: 600; color: #e0e0e0; margin-bottom: 12px; }
+        .lore-desc { font-size: 14px; line-height: 1.7; color: #9a9aa6; word-break: keep-all; }
+        
+        .icon-gold { color: #f1c40f; } .icon-pink { color: #fd79a8; }
+        .icon-blue { color: #74b9ff; } .icon-red { color: #ff7675; }
+        .icon-purple { color: #a29bfe; }
+
+        /* --- 캐릭터 상세 모달창 --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); display: none;
+            justify-content: center; align-items: center;
+            z-index: 1000; backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            width: 90%; max-width: 400px; background-color: #121218;
+            border-radius: 8px; border-right: 3px solid #ffcc00;
+            overflow: hidden; position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.9);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-content::-webkit-scrollbar { width: 0; }
+        .close-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.5); border: none; color: #fff; font-size: 20px;
+            width: 35px; height: 35px; border-radius: 50%;
+            cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center;
+        }
+        .modal-header-bg { height: 280px; background-size: cover; background-position: top center; position: relative; }
+        .modal-header-gradient {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent 30%, #121218 100%);
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 25px 20px;
+        }
+        
+        .char-badge {
+            background-color: #ffcc00; color: #111; display: inline-block;
+            padding: 5px 12px; font-size: 12px; font-weight: 700;
+            border-radius: 4px; width: fit-content; margin-bottom: 10px;
+        }
+        .char-name-gold {
+            font-family: 'Noto Serif KR', serif; font-size: 34px; color: #ffcc00;
+            margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+        .char-modal-title { font-size: 13px; color: #aaa; letter-spacing: 0.5px; }
+        
+        .modal-body { padding: 20px; }
+
+        .section-title { 
+            font-size: 15px; color: #fff; margin-bottom: 12px; 
+            padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); 
+            font-weight: 600; display: flex; align-items: center; gap: 8px;
+        }
+        .section-title::before { content: '■'; color: #ffcc00; font-size: 10px; }
+        
+        .story-text { font-size: 14px; color: #b0b0c0; line-height: 1.7; margin-bottom: 30px; word-break: keep-all; }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 35px; }
+        .stat-item { background-color: #1a1a24; padding: 12px; border-radius: 6px; }
+        .stat-label-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .stat-label { font-size: 12px; color: #ccc; display: flex; align-items: center; gap: 6px; }
+        .stat-value { font-size: 14px; font-weight: 700; color: #fff; }
+        .progress-bar-bg { width: 100%; height: 4px; background-color: #000; border-radius: 2px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background-color: #ffcc00; transition: width 0.5s ease-out; }
+        
+        .skills-list { list-style: none; padding-bottom: 20px; }
+        .skills-list li { font-size: 14px; color: #aaa; margin-bottom: 10px; display: flex; align-items: center; }
+        .skills-list li::before { content: '◆'; color: #ffcc00; font-size: 12px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- 상단 네비게이션 -->
+    <div class="navbar">
+        <div class="navbar-logo">🗡 빡대가리 이세계</div>
+        <div class="nav-menu">
+            <span class="nav-item active" onclick="switchTab('encyclopedia')">영웅 도감</span>
+            <span class="nav-item" onclick="switchTab('lore')">세계관</span>
+        </div>
+    </div>
+
+    <!-- 1. 영웅 도감 섹션 -->
+    <div id="encyclopedia" class="page-section active">
+        <div class="header-icon">☆</div>
+        <h1 class="page-title">영웅 도감</h1>
+        <p class="page-subtitle">이세계의 어딘가 모자란 영웅들</p>
+
+        <!-- 카테고리 필터 -->
+        <div class="category-grid" id="categoryGrid">
+            <button class="category-btn active" onclick="filterCharacters('all')">전체 보기</button>
+            <button class="category-btn" onclick="filterCharacters('아스트레아 왕국')">아스트레아 왕국</button>
+            <button class="category-btn" onclick="filterCharacters('왕실')">왕실</button>
+            <button class="category-btn" onclick="filterCharacters('천계')">천계</button>
+            <button class="category-btn" onclick="filterCharacters('뱀파이어 저택')">뱀파이어 저택</button>
+            <button class="category-btn" onclick="filterCharacters('마왕성')">마왕성</button>
+        </div>
+
+        <!-- 캐릭터 썸네일 그리드 -->
+        <div class="character-grid" id="characterGrid"></div>
+    </div>
+
+    <!-- 2. 세계관 설명 섹션 -->
+    <div id="lore" class="page-section">
+        <h1 class="page-title" style="margin-top: 10px;">세계관 안내</h1>
+        <p class="page-subtitle">빡대가리 이세계(Isekai)의 법칙과 세력들</p>
+
+        <!-- ✧ MEMORY SYSTEM ✧ 카드 추가 -->
+        <div class="lore-card memory-system-lore">
+            <div class="memory-lore-title">✧ MEMORY SYSTEM ✧</div>
+            <div class="memory-lore-intro">
+                기억 슬롯 3개만 유지할 수 있도록 제한된 인지 구조 시스템.<br>
+                개체는 자신의 모든 기억을 보존하지 못하며, 오직 세 개의 기억 영역만을 활성 상태로 유지할 수 있다.
+            </div>
+            
+            <div class="memory-slot-def">
+                <div class="memory-slot-name">[정체성]</div>
+                <div class="memory-slot-desc">자신이 누구인지 규정하는 기억.<br>존재의 기반이 되는 정보로 쉽게 변하지 않는다.</div>
+            </div>
+            <div class="memory-slot-def">
+                <div class="memory-slot-name">[핵심신념]</div>
+                <div class="memory-slot-desc">행동 원리와 사명을 저장하는 기억.<br>개체가 반드시 지키려는 가치나 목적이 기록된다.</div>
+            </div>
+            <div class="memory-slot-def">
+                <div class="memory-slot-name">[유동성 기억]</div>
+                <div class="memory-slot-desc">현재 상황, 감정, 최근 정보 등을 임시 저장하는 영역.<br>새로운 정보가 들어오면 가장 먼저 변하거나 교체된다.</div>
+            </div>
+        </div>
+
+        <!-- 세력 설명 카드 -->
+        <div class="lore-card">
+            <div class="lore-icon icon-gold">🏰</div>
+            <h3 class="lore-title">아스트레아 왕국</h3>
+            <p class="lore-desc">대륙 중앙에 위치한 인간들의 터전. 다양한 직업군이 모여 살며 용사와 모험가들이 끊임없이 배출되지만, 다들 무언가 하나씩 까먹고 다니는 기묘한 특징을 가졌습니다.</p>
+        </div>
+
+        <div class="lore-card">
+            <div class="lore-icon icon-pink">👑</div>
+            <h3 class="lore-title">왕실</h3>
+            <p class="lore-desc">아스트레아 왕국을 통치하는 권력의 중심. 강력한 근위대와 수석 마법사들의 호위를 받으나, 국왕부터가 자기 나라 이름을 헷갈려 하는 혼란의 중추입니다.</p>
+        </div>
+
+        <div class="lore-card">
+            <div class="lore-icon icon-blue">☁️</div>
+            <h3 class="lore-title">천계</h3>
+            <p class="lore-desc">하늘 위 구름 너머에 존재하는 신성한 구역. 천사와 성기사들이 거주하며 마왕성에 맞서지만, 기도문이나 신성 마법을 자주 잊어버려 물리력으로 해결하곤 합니다.</p>
+        </div>
+
+        <div class="lore-card">
+            <div class="lore-icon icon-purple">🦇</div>
+            <h3 class="lore-title">뱀파이어 저택</h3>
+            <p class="lore-desc">안개 낀 숲 깊은 곳에 은폐된 거대한 저택. 영겁의 시간을 살아가는 마족들이 모여 있지만, 햇빛이 약점이라는 사실이나 피 마시는 법을 까먹는 우아한 허당들입니다.</p>
+        </div>
+
+        <div class="lore-card">
+            <div class="lore-icon icon-red">🌋</div>
+            <h3 class="lore-title">마왕성</h3>
+            <p class="lore-desc">불타는 대지 끝자락에 우뚝 솟은 공포의 상징. 인간계 침공을 목표로 하지만, 침공 계획서나 금고 비밀번호를 잊어버려 항상 출정이 미뤄지고 있습니다.</p>
+        </div>
+    </div>
+
+    <!-- 캐릭터 상세 정보 모달창 -->
+    <div class="modal-overlay" id="characterModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div class="modal-header-bg" id="modalBg">
+                <div class="modal-header-gradient">
+                    <div class="char-badge" id="modalRole"></div>
+                    <div class="char-name-gold" id="modalNameGold"></div>
+                    <div class="char-modal-title" id="modalTitle"></div>
+                </div>
+            </div>
+            <div class="modal-body">
+                
+                <div class="section-title">특징</div>
+                <p class="story-text" id="modalStory"></p>
+                
+                <div class="section-title">전투 능력치</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label-container"><span class="stat-label">🗡 STR</span><span class="stat-value" id="statStr"></span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="barStr"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-container"><span class="stat-label">⚡ MAG</span><span class="stat-value" id="statMag"></span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="barMag"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-container"><span class="stat-label">💨 AGI</span><span class="stat-value" id="statAgi"></span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="barAgi"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-container"><span class="stat-label">🛡 DEF</span><span class="stat-value" id="statDef"></span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="barDef"></div></div>
+                    </div>
+                </div>
+                
+                <div class="section-title">주요 기술</div>
+                <ul class="skills-list"><li id="modalSkill"></li></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const characters = [
+            { name: "세리아", role: "치유사", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/70.webp", story: "하얀 사제복을 입은 소녀. 강력한 신성력으로 광역 치유가 가능하지만, 항상 배가 고파 전투 중에도 간식을 찾느라 힐 타이밍을 놓치곤 합니다.", stats: [10, 85, 40, 30], skill: "광역 치유" },
+            { name: "리아나", role: "사제", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/80.webp", story: "단정한 붉은 로브를 걸친 온화한 성품의 사제. 파괴적인 화염 마법을 다루지만, 심각한 길치 속성 때문에 정작 전투 장소에 도착하지 못하는 경우가 잦습니다.", stats: [15, 95, 30, 40], skill: "정화의 불꽃" },
+            { name: "아일라", role: "암살자", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/120.webp", story: "어둠에 녹아드는 검은 의상과 날카로운 단검을 지닌 냉혹한 암살자. 뛰어난 은신 능력이 무색하게 타겟의 이름을 자주 까먹어 엉뚱한 사람을 미행합니다.", stats: [75, 10, 95, 35], skill: "그림자 밟기" },
+            { name: "미르엔", role: "귀족", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/101.webp", story: "화려한 프릴 장식의 드레스를 입은 도도한 귀족 영애. 강력한 수룡을 다루지만, 돈의 가치와 개념을 완전히 상실하여 평민들의 생활을 이해하지 못합니다.", stats: [20, 80, 50, 40], skill: "수룡의 분노" },
+            { name: "엘린", role: "사냥꾼", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/DH.webp", story: "가벼운 가죽 갑옷을 걸친 야성적인 사냥꾼. 백발백중의 활 솜씨를 자랑하나, 눈앞에 먹을 것이 보이면 호전성을 잃고 얌전해집니다.", stats: [60, 15, 85, 45], skill: "연발 사격" },
+            { name: "티아", role: "연금술사", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/111.webp", story: "약병이 가득 든 가방을 멘 소심한 성격의 학자. 강력한 마력 포션을 제조할 수 있으나, 조합법을 매번 까먹어 폭발 사고를 일으키는 울보 연금술사입니다.", stats: [10, 70, 40, 50], skill: "불안정한 포션 투척" },
+            { name: "카렌", role: "무녀", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/119.webp", story: "신비로운 분위기를 풍기는 동양풍 무녀복 차림. 미래를 예지하는 신탁을 받지만, 정작 전달할 내용을 까먹어 신비주의로 얼버무립니다.", stats: [15, 90, 35, 60], skill: "신령의 가호" },
+            { name: "실비아", role: "메이드", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/103.webp", story: "정갈한 메이드복 속에 무수한 무기를 숨기고 다니는 호위병. 주인을 위해 목숨을 바칠 수 있으나, 주인의 이름과 얼굴을 자주 까먹어 곤란해합니다.", stats: [80, 5, 75, 60], skill: "단검 난무" },
+            { name: "로제", role: "음유시인", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/D.webp", story: "화려한 류트를 멘 자유분방한 차림의 예술가. 매혹적인 선율로 아군에게 버프를 주지만, 매번 가사를 까먹어 콧노래로 대충 넘깁니다.", stats: [30, 60, 65, 30], skill: "매혹의 선율" },
+            { name: "이브", role: "강령술사", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/60%20(2).webp", story: "해골 장식과 칠흑의 로브를 입은 시니컬한 소녀. 강력한 망자 군단을 소환해 내지만, 좀비 조종법을 까먹어 언데드들과 함께 멍을 때립니다.", stats: [10, 95, 25, 40], skill: "망자 소환" },
+            { name: "세리스", role: "기사단장", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/118.webp", story: "무거운 판금 갑옷을 완벽하게 갖춰 입은 고지식한 기사단장. 거대한 검을 휘두르는 실력자이나, 왕성의 길 방향을 까먹어 매일 길을 잃습니다.", stats: [85, 40, 40, 90], skill: "신성한 참격" },
+            { name: "마야", role: "격투가", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/317.webp", story: "활동하기 편한 붕대와 가벼운 무술복 차림의 열혈 소녀. 엄청난 완력을 지녔으나, 필살기의 이름을 자꾸 까먹어 기술 발동에 실패합니다.", stats: [90, 5, 80, 50], skill: "무호흡 연타" },
+            { name: "클라라", role: "마을처녀", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/50.webp", story: "밀짚모자와 평범한 원피스를 입은 상냥한 마을 처녀. 전투력은 전무하지만, 자기 집 위치조차 까먹고 대륙 전체를 배회하는 평화로운 방랑자입니다.", stats: [10, 10, 30, 20], skill: "꽃바구니 투척" },
+            { name: "디아나", role: "마녀", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/110.webp", story: "고깔모자를 쓴 심술궂은 인상의 마녀. 빗자루를 타고 날며 저주를 퍼붓지만, 마법 주문의 끝부분을 항상 잊어버려 마법이 불발되곤 합니다.", stats: [15, 85, 60, 30], skill: "저주의 호박" },
+            { name: "루시", role: "해적", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/100.webp", story: "거대한 닻을 무기로 사용하는 거칠고 활기찬 해적 선장. 바다를 호령하는 카리스마를 가졌으나, 정작 숨겨둔 보물지도의 위치를 까먹었습니다.", stats: [70, 10, 75, 45], skill: "닻 휘두르기" },
+            { name: "카일", role: "마검사", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/117.webp", story: "검과 마법을 동시에 다루는 오만한 인상의 검사. 마력이 깃든 검기를 뿜어내지만, 연계해야 할 마법 주문을 자주 까먹어 평타만 치게 됩니다.", stats: [80, 60, 70, 50], skill: "마력 검기" },
+            { name: "레온", role: "용사지망생", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/116.webp", story: "낡은 검 하나를 들고 세상에 뛰어든 열혈 단순무식 소년. 마왕 타도라는 웅대한 꿈을 가졌으나, 자신이 용사 지망생이라는 사명조차 가끔 까먹습니다.", stats: [65, 10, 50, 60], skill: "전력 베기" },
+            { name: "시온", role: "학자", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/115.webp", story: "두꺼운 안경을 쓴 분석적이고 괴짜인 마법 학자. 우수한 두뇌로 복잡한 비전 마법을 다루지만, 현재 연구 중인 주제가 무엇이었는지 잊어버렸습니다.", stats: [15, 90, 40, 30], skill: "비전 화살" },
+            { name: "베르나르", role: "총잡이", title: "아스트레아 왕국", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/108.webp", story: "쌍권총을 쥔 냉소적인 표정의 사격수. 찰나의 순간에 적의 급소를 뚫는 속사를 자랑하지만, 탄창에 남은 총알 개수를 세는 것을 항상 까먹습니다.", stats: [50, 10, 95, 35], skill: "속사" },
+            
+            // 왕실
+            { name: "알렉산더", role: "국왕", title: "왕실", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/105.webp", story: "위엄 있는 붉은 망토와 금빛 왕관을 쓴 호탕한 중년. 사자후와 같은 포효로 군대를 지휘하지만, 통치하는 자기 나라의 이름을 가끔 까먹습니다.", stats: [80, 20, 40, 85], skill: "왕의 포효" },
+            { name: "미트라", role: "수석 마법사", title: "왕실", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/102%20(1).webp", story: "진리의 탐구자다운 지적이고 완벽주의적인 복장의 대마법사. 거대한 운석을 소환할 수 있으나, 가장 기초적인 파이어볼 주문을 까먹었습니다.", stats: [10, 95, 30, 40], skill: "메테오 스트라이크" },
+            { name: "플로라", role: "근위대장", title: "왕실", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/104%20(1).webp", story: "왕실 문양이 새겨진 제복을 입은 엄격한 여전사. 눈에 보이지 않는 쾌검을 구사하지만, 자신이 호위해야 할 국왕의 얼굴을 자주 잊어버립니다.", stats: [85, 10, 75, 70], skill: "쾌검 연속 베기" },
+            { name: "이안", role: "정보장교", title: "왕실", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/103%20(1).webp", story: "항상 책을 들고 다니는 냉철하고 비밀주의적인 장교. 환영 분신을 다뤄 적을 교란시키지만, 1급 비밀문서를 어디에 숨겼는지 까먹고 다닙니다.", stats: [60, 60, 85, 45], skill: "환영 분신" },
+
+            // 천계
+            { name: "세레나", role: "천사", title: "천계", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/109.webp", story: "순백의 깃털 날개와 링을 지닌 자비로운 천사. 세상의 모든 부정을 정화하는 빛을 내뿜지만, 신성 마법의 근본 원리를 까먹은 맹한 성격입니다.", stats: [20, 100, 40, 60], skill: "천상의 빛" },
+            { name: "엘라", role: "보좌신관", title: "천계", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/107.webp", story: "천계의 규율을 중시하는 단정한 차림의 성실파 신관. 강력한 보호 장벽을 펼치지만, 방벽 유지에 필요한 핵심 기도문을 까먹어 장벽이 자주 깨집니다.", stats: [15, 80, 30, 45], skill: "성스러운 장벽" },
+            { name: "루크", role: "호위기사", title: "천계", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/106.webp", story: "거대한 성방패를 든 과묵하고 듬직한 체구의 기사. 방패 하나로 모든 공격을 막아내지만, 자신이 누구를 지키러 하계에 내려왔는지 까먹었습니다.", stats: [90, 30, 45, 95], skill: "방패 밀치기" },
+
+            // 뱀파이어 저택
+            { name: "릴리트", role: "마족", title: "뱀파이어 저택", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/114.webp", story: "고혹적인 노출이 있는 드레스와 박쥐 날개를 지닌 마족. 상대를 매혹시켜 정신을 조종하지만, 저택 내 자기 방 위치를 까먹어 매일 노숙을 합니다.", stats: [30, 80, 50, 40], skill: "매혹의 날개" },
+            { name: "알버트", role: "집사", title: "뱀파이어 저택", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/112.webp", story: "먼지 한 톨 용납하지 않는 완벽주의 결벽증의 연미복 집사. 은쟁반으로 적의 공격을 완벽히 튕겨내지만, 주인이 방금 내린 명령을 3초 만에 까먹습니다.", stats: [60, 40, 85, 50], skill: "은쟁반 방패" },
+            { name: "블라드", role: "로드", title: "뱀파이어 저택", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/113.webp", story: "핏빛 망토를 두른 오만하고 우아한 저택의 지배자. 피를 다루는 강력한 혈귀술을 구사하지만, 송곳니로 피를 마시는 방법을 잊어버려 토마토 주스를 마십니다.", stats: [85, 90, 75, 60], skill: "피의 폭풍" },
+            { name: "클로에", role: "뱀파이어", title: "뱀파이어 저택", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/102.webp", story: "양산을 쓴 까칠하고 도도한 분위기의 어린 뱀파이어. 날카로운 손톱으로 치명상을 입히나, 햇빛이 자신의 약점이라는 사실을 잊고 낮에 외출하려 합니다.", stats: [70, 70, 80, 40], skill: "흡혈 귀빨톱" },
+
+            // 마왕성
+            { name: "루시퍼", role: "마왕", title: "마왕성", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/316.webp", story: "검은 날개와 압도적인 마력을 뿜어내는 우아한 마왕. 세계의 종말을 부르는 심판을 내릴 수 있으나, 정작 인간계 침공 계획서를 어디 뒀는지 잊어버렸습니다.", stats: [95, 100, 85, 80], skill: "종말의 심판" },
+            { name: "벨제붑", role: "재무장관", title: "마왕성", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/130.webp", story: "화려한 장신구로 치장한 탐욕스럽고 거만한 악마. 상대를 늪에 빠뜨리는 흑마법을 쓰지만, 마왕성의 금고 비밀번호를 까먹어 예산을 동결시켰습니다.", stats: [70, 80, 40, 90], skill: "탐욕의 늪" },
+            { name: "레비아탄", role: "해군제독", title: "마왕성", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/140%20(1).webp", story: "제독 제복을 입고 거대한 삼지창을 든 호전적인 수장. 거대한 해일을 소환하여 모든 것을 쓸어버리지만, 바다로 가는 길을 까먹어 내륙에 고립되었습니다.", stats: [85, 75, 60, 85], skill: "해일 소환" },
+            { name: "루시엘", role: "공주", title: "마왕성", img: "https://raw.githubusercontent.com/Alastor208/LU/refs/heads/main/200.webp", story: "작고 앙증맞은 외모와 달리 잔혹한 성정을 지닌 마왕성 공주. 모든 것을 붕괴시키는 암흑 구체를 다루나, 자신이 마왕성을 가출한 이유를 완전히 까먹었습니다.", stats: [40, 90, 80, 30], skill: "암흑 구체" }
+        ];
+
+        // 탭 전환 함수
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 캐릭터 렌더링 (카드 UI 업그레이드)
+        function filterCharacters(faction) {
+            if(event && event.target.classList.contains('category-btn')) {
+                document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+
+            const grid = document.getElementById('characterGrid');
+            grid.innerHTML = '';
+
+            characters.forEach((char, index) => {
+                if (faction === 'all' || char.title.includes(faction)) {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'char-thumbnail';
+                    thumb.innerHTML = `
+                        <div class="char-role-badge">${char.role}</div>
+                        <img src="${char.img}" alt="${char.name}" loading="lazy">
+                        <div class="char-thumb-info">
+                            <div class="char-thumb-title">${char.title}</div>
+                            <div class="char-thumbnail-name">${char.name}</div>
+                        </div>
+                    `;
+                    thumb.onclick = () => openModal(index);
+                    grid.appendChild(thumb);
+                }
+            });
+        }
+
+        filterCharacters('all');
+
+        // 모달창 렌더링 (메모리 슬롯 제거됨)
+        function openModal(index) {
+            const char = characters[index];
+            document.getElementById('modalBg').style.backgroundImage = `url('${char.img}')`;
+            document.getElementById('modalRole').innerText = char.role;
+            document.getElementById('modalNameGold').innerText = char.name;
+            document.getElementById('modalTitle').innerText = char.title;
+            
+            document.getElementById('modalStory').innerText = char.story;
+            
+            // Stats Bar Reset
+            document.getElementById('barStr').style.width = '0%';
+            document.getElementById('barMag').style.width = '0%';
+            document.getElementById('barAgi').style.width = '0%';
+            document.getElementById('barDef').style.width = '0%';
+            
+            document.getElementById('statStr').innerText = char.stats[0];
+            document.getElementById('statMag').innerText = char.stats[1];
+            document.getElementById('statAgi').innerText = char.stats[2];
+            document.getElementById('statDef').innerText = char.stats[3];
+            document.getElementById('modalSkill').innerText = char.skill;
+
+            document.getElementById('characterModal').style.display = 'flex';
+
+            setTimeout(() => {
+                document.getElementById('barStr').style.width = char.stats[0] + '%';
+                document.getElementById('barMag').style.width = char.stats[1] + '%';
+                document.getElementById('barAgi').style.width = char.stats[2] + '%';
+                document.getElementById('barDef').style.width = char.stats[3] + '%';
+            }, 50);
+        }
+
+        function closeModal() {
+            document.getElementById('characterModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            let modal = document.getElementById('characterModal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
